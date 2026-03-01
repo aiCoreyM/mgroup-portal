@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>M Group Capital | EOS Weekly Scorecard</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #0f172a; color: #e2e8f0; min-height: 100vh; }
+
+  .header { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); border-bottom: 1px solid #334155; padding: 20px 32px; }
+  .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .header h1 { font-size: 24px; font-weight: 700; color: #f8fafc; }
+  .header h1 span { color: #3b82f6; }
+  .header .subtitle { font-size: 13px; color: #94a3b8; }
+  .header .eos-badge { background: #1e293b; border: 1px solid #3b82f6; border-radius: 8px; padding: 6px 14px; font-size: 12px; color: #3b82f6; font-weight: 600; letter-spacing: 0.5px; }
+
+  .container { padding: 24px 32px; max-width: 1600px; margin: 0 auto; overflow-x: auto; }
+
+  /* Scorecard Table */
+  .scorecard-table { width: 100%; border-collapse: separate; border-spacing: 0; background: #1e293b; border-radius: 12px; overflow: hidden; border: 1px solid #334155; min-width: 1200px; }
+  
+  .scorecard-table thead th { 
+    background: #0f172a; 
+    padding: 12px 10px; 
+    font-size: 11px; 
+    font-weight: 600; 
+    text-transform: uppercase; 
+    letter-spacing: 0.5px; 
+    color: #94a3b8; 
+    border-bottom: 2px solid #334155;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .scorecard-table thead th.week-col { min-width: 65px; text-align: center; }
+  .scorecard-table thead th.measurable-col { min-width: 220px; text-align: left; padding-left: 16px; }
+  .scorecard-table thead th.owner-col { min-width: 90px; text-align: center; }
+  .scorecard-table thead th.goal-col { min-width: 70px; text-align: center; }
+  .scorecard-table thead th.current-week { background: #1e3a5f; color: #60a5fa; }
+
+  /* Section Headers */
+  .section-header td { 
+    background: linear-gradient(90deg, #1e293b, #0f172a); 
+    padding: 10px 16px; 
+    font-size: 13px; 
+    font-weight: 700; 
+    color: #3b82f6; 
+    text-transform: uppercase; 
+    letter-spacing: 1px; 
+    border-top: 1px solid #334155;
+    border-bottom: 1px solid #334155;
+  }
+
+  /* Data Rows */
+  .scorecard-table tbody td { 
+    padding: 10px; 
+    font-size: 13px; 
+    border-bottom: 1px solid #1e293b; 
+    text-align: center;
+    transition: background 0.15s;
+  }
+  .scorecard-table tbody tr:hover td { background: rgba(59,130,246,0.05); }
+  
+  .measurable-cell { text-align: left !important; padding-left: 16px !important; color: #f8fafc; font-weight: 500; }
+  .owner-cell { color: #94a3b8; font-size: 12px; }
+  .goal-cell { color: #60a5fa; font-weight: 600; font-size: 12px; }
+
+  /* Status Cells */
+  .cell-hit { background: rgba(34,197,94,0.15); color: #22c55e; font-weight: 600; }
+  .cell-miss { background: rgba(239,68,68,0.15); color: #ef4444; font-weight: 600; }
+  .cell-warn { background: rgba(234,179,8,0.15); color: #eab308; font-weight: 600; }
+  .cell-empty { color: #334155; }
+  .cell-current { border-left: 2px solid #3b82f6 !important; border-right: 2px solid #3b82f6 !important; }
+
+  /* Trend Sparkline */
+  .trend-indicator { font-size: 10px; margin-left: 4px; }
+  .trend-up { color: #22c55e; }
+  .trend-down { color: #ef4444; }
+  .trend-flat { color: #94a3b8; }
+
+  /* Summary Row */
+  .summary-row td { 
+    background: #0f172a !important; 
+    border-top: 2px solid #334155; 
+    font-weight: 700; 
+    color: #f8fafc;
+    padding: 12px 10px;
+  }
+
+  /* Property Sub-header */
+  .property-subheader td {
+    background: rgba(59,130,246,0.05);
+    padding: 6px 16px;
+    font-size: 11px;
+    font-weight: 600;
+    color: #64748b;
+    letter-spacing: 0.5px;
+    border-bottom: 1px solid #1e293b;
+  }
+
+  /* Legend */
+  .legend { display: flex; gap: 24px; margin-top: 20px; padding: 16px; background: #1e293b; border-radius: 8px; border: 1px solid #334155; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #94a3b8; }
+  .legend-dot { width: 12px; height: 12px; border-radius: 3px; }
+  .legend-dot.green { background: rgba(34,197,94,0.3); border: 1px solid #22c55e; }
+  .legend-dot.red { background: rgba(239,68,68,0.3); border: 1px solid #ef4444; }
+  .legend-dot.yellow { background: rgba(234,179,8,0.3); border: 1px solid #eab308; }
+  .legend-dot.empty { background: #1e293b; border: 1px solid #334155; }
+
+  /* Notes Section */
+  .notes { margin-top: 20px; padding: 16px; background: #1e293b; border-radius: 8px; border: 1px solid #334155; }
+  .notes h3 { font-size: 14px; color: #f8fafc; margin-bottom: 8px; }
+  .notes p { font-size: 12px; color: #94a3b8; line-height: 1.6; }
+
+  .footer { text-align: center; padding: 24px; color: #475569; font-size: 12px; margin-top: 24px; }
+  .footer span { color: #3b82f6; }
+
+  @media (max-width: 768px) {
+    .container { padding: 12px; }
+    .header { padding: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div>
+      <h1>M Group <span>Capital</span> | EOS Scorecard</h1>
+      <div class="subtitle">Weekly Portfolio Performance Measurables | 724 Units | Q1 2026</div>
+    </div>
+    <div class="eos-badge">EOS L10 SCORECARD</div>
+  </div>
+</div>
+
+<div class="container">
+
+<table class="scorecard-table">
+<thead>
+  <tr>
+    <th class="measurable-col">Measurable</th>
+    <th class="owner-col">Owner</th>
+    <th class="goal-col">Goal</th>
+    <th class="week-col">W1<br><span style="font-weight:400;font-size:10px">1/6</span></th>
+    <th class="week-col">W2<br><span style="font-weight:400;font-size:10px">1/13</span></th>
+    <th class="week-col">W3<br><span style="font-weight:400;font-size:10px">1/20</span></th>
+    <th class="week-col">W4<br><span style="font-weight:400;font-size:10px">1/27</span></th>
+    <th class="week-col">W5<br><span style="font-weight:400;font-size:10px">2/3</span></th>
+    <th class="week-col">W6<br><span style="font-weight:400;font-size:10px">2/10</span></th>
+    <th class="week-col">W7<br><span style="font-weight:400;font-size:10px">2/17</span></th>
+    <th class="week-col current-week">W8<br><span style="font-weight:400;font-size:10px">2/24</span></th>
+    <th class="week-col">W9<br><span style="font-weight:400;font-size:10px">3/3</span></th>
+    <th class="week-col">W10<br><span style="font-weight:400;font-size:10px">3/10</span></th>
+    <th class="week-col">W11<br><span style="font-weight:400;font-size:10px">3/17</span></th>
+    <th class="week-col">W12<br><span style="font-weight:400;font-size:10px">3/24</span></th>
+    <th class="week-col">W13<br><span style="font-weight:400;font-size:10px">3/31</span></th>
+  </tr>
+</thead>
+<tbody>
+
+  <!-- SECTION: OCCUPANCY & LEASING -->
+  <tr class="section-header"><td colspan="16">Occupancy & Leasing</td></tr>
+  
+  <tr>
+    <td class="measurable-cell">Portfolio Occupancy %</td>
+    <td class="owner-cell">Rebeca</td>
+    <td class="goal-cell">&ge;95%</td>
+    <td class="cell-empty">--</td>
+    <td class="cell-empty">--</td>
+    <td class="cell-empty">--</td>
+    <td class="cell-empty">--</td>
+    <td class="cell-empty">--</td>
+    <td class="cell-empty">--</td>
+    <td class="cell-empty">--</td>
+    <td class="cell-miss cell-current">93.1%</td>
+    <td class="cell-empty">--</td>
+    <td class="cell-empty">--</td>
+    <td class="cell-empty">--</td>
+    <td class="cell-empty">--</td>
+    <td class="cell-empty">--</td>
+  </tr>
+  <tr class="property-subheader"><td colspan="16">By Property</td></tr>
+  <tr>
+    <td class="measurable-cell" style="padding-left:32px !important">Ashton (152u)</td>
+    <td class="owner-cell">PM</td>
+    <td class="goal-cell">&ge;95%</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+    <td class="cell-hit cell-current">95.4%</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+  </tr>
+  <tr>
+    <td class="measurable-cell" style="padding-left:32px !important">Belmont (102u)</td>
+    <td class="owner-cell">PM</td>
+    <td class="goal-cell">&ge;95%</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+    <td class="cell-miss cell-current">94.1%</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+  </tr>
+  <tr>
+    <td class="measurable-cell" style="padding-left:32px !important">Paisley (200u)</td>
+    <td class="owner-cell">PM</td>
+    <td class="goal-cell">&ge;95%</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+    <td class="cell-miss cell-current">93.5%</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+  </tr>
+  <tr>
+    <td class="measurable-cell" style="padding-left:32px !important">Paxton (270u)</td>
+    <td class="owner-cell">PM</td>
+    <td class="goal-cell">&ge;95%</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+    <td class="cell-miss cell-current">91.0%</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+  </tr>
+  <tr>
+    <td class="measurable-cell">Weekly New Leases Signed</td>
+    <td class="owner-cell">Rebeca</td>
+    <td class="goal-cell">&ge;12</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+    <td class="cell-miss cell-current">7</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+  </tr>
+  <tr>
+    <td class="measurable-cell">Net Move-Ins (Weekly)</td>
+    <td class="owner-cell">Rebeca</td>
+    <td class="goal-cell">&ge;0</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+    <td class="cell-miss cell-current">-11</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+  </tr>
+  <tr>
+    <td class="measurable-cell">NTV Pre-Lease Rate</td>
+    <td class="owner-cell">Rebeca</td>
+    <td class="goal-cell">&ge;50%</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+    <td class="cell-miss cell-current">5.1%</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+  </tr>
+  <tr>
+    <td class="measurable-cell">Vacant Pre-Lease Rate</td>
+    <td class="owner-cell">Rebeca</td>
+    <td class="goal-cell">&ge;60%</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+    <td class="cell-miss cell-current">24%</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+  </tr>
+
+  <!-- SECTION: COLLECTIONS & REVENUE -->
+  <tr class="section-header"><td colspan="16">Collections & Revenue</td></tr>
+
+  <tr>
+    <td class="measurable-cell">Total Delinquency $</td>
+    <td class="owner-cell">Rebeca</td>
+    <td class="goal-cell">&le;$50K</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+    <td class="cell-miss cell-current">$119K</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+  </tr>
+  <tr>
+    <td class="measurable-cell" style="padding-left:32px !important">Paxton Delinquency</td>
+    <td class="owner-cell">PM</td>
+    <td class="goal-cell">&le;$25K</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+    <td class="cell-miss cell-current">$107K</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+  </tr>
+  <tr>
+    <td class="measurable-cell">Collection Rate %</td>
+    <td class="owner-cell">Rebeca</td>
+    <td class="goal-cell">&ge;97%</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+    <td class="cell-empty cell-current">--</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+  </tr>
+  <tr>
+    <td class="measurable-cell">Eviction Filings (Weekly)</td>
+    <td class="owner-cell">Rebeca</td>
+    <td class="goal-cell">Track</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+    <td class="cell-empty cell-current">--</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+  </tr>
+
+  <!-- SECTION: MAINTENANCE & TURNS -->
+  <tr class="section-header"><td colspan="16">Maintenance & Unit Turns</td></tr>
+
+  <tr>
+    <td class="measurable-cell">Overdue Work Orders</td>
+    <td class="owner-cell">Rebeca</td>
+    <td class="goal-cell">&le;3</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+    <td class="cell-miss cell-current">7</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+  </tr>
+  <tr>
+    <td class="measurable-cell">Vacant Not Ready Units</td>
+    <td class="owner-cell">Rebeca</td>
+    <td class="goal-cell">&le;10</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+    <td class="cell-miss cell-current">19</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+  </tr>
+  <tr>
+    <td class="measurable-cell">Avg Turn Time (Days)</td>
+    <td class="owner-cell">Rebeca</td>
+    <td class="goal-cell">&le;5</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+    <td class="cell-empty cell-current">--</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+  </tr>
+  <tr>
+    <td class="measurable-cell">Vacant Ready Units</td>
+    <td class="owner-cell">Rebeca</td>
+    <td class="goal-cell">Track</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+    <td class="cell-hit cell-current">31</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+  </tr>
+
+  <!-- SECTION: HR & TEAM -->
+  <tr class="section-header"><td colspan="16">HR & Team</td></tr>
+
+  <tr>
+    <td class="measurable-cell">Open Positions</td>
+    <td class="owner-cell">Claudia</td>
+    <td class="goal-cell">&le;3</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+    <td class="cell-empty cell-current">--</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+  </tr>
+  <tr>
+    <td class="measurable-cell">Scorecard Compliance %</td>
+    <td class="owner-cell">Claudia</td>
+    <td class="goal-cell">100%</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+    <td class="cell-empty cell-current">--</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+  </tr>
+  <tr>
+    <td class="measurable-cell">North Star Bonus Eligibility</td>
+    <td class="owner-cell">Claudia</td>
+    <td class="goal-cell">Track</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+    <td class="cell-empty cell-current">--</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+  </tr>
+
+  <!-- SECTION: ACQUISITION & GROWTH -->
+  <tr class="section-header"><td colspan="16">Acquisition & Growth</td></tr>
+
+  <tr>
+    <td class="measurable-cell">LOIs Submitted (Weekly)</td>
+    <td class="owner-cell">Corey</td>
+    <td class="goal-cell">&ge;2</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+    <td class="cell-empty cell-current">--</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+  </tr>
+  <tr>
+    <td class="measurable-cell">Deals Underwritten</td>
+    <td class="owner-cell">Corey</td>
+    <td class="goal-cell">&ge;3</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+    <td class="cell-empty cell-current">--</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+  </tr>
+  <tr>
+    <td class="measurable-cell">Broker Meetings</td>
+    <td class="owner-cell">Corey</td>
+    <td class="goal-cell">&ge;2</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+    <td class="cell-empty cell-current">--</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+  </tr>
+  <tr>
+    <td class="measurable-cell">Content Published</td>
+    <td class="owner-cell">Corey</td>
+    <td class="goal-cell">&ge;1</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+    <td class="cell-empty cell-current">--</td>
+    <td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td><td class="cell-empty">--</td>
+  </tr>
+
+  <!-- SUMMARY ROW -->
+  <tr class="summary-row">
+    <td style="text-align:left;padding-left:16px">TOTAL ON TRACK</td>
+    <td></td>
+    <td></td>
+    <td>--</td><td>--</td><td>--</td><td>--</td><td>--</td><td>--</td><td>--</td>
+    <td class="cell-current" style="color:#ef4444">2 / 12</td>
+    <td>--</td><td>--</td><td>--</td><td>--</td><td>--</td>
+  </tr>
+
+</tbody>
+</table>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot green"></div>On Track (hit goal)</div>
+  <div class="legend-item"><div class="legend-dot red"></div>Off Track (missed goal)</div>
+  <div class="legend-item"><div class="legend-dot yellow"></div>Warning (within 5% of goal)</div>
+  <div class="legend-item"><div class="legend-dot empty"></div>No Data / Future Week</div>
+</div>
+
+<div class="notes">
+  <h3>EOS Scorecard Notes</h3>
+  <p><strong>How to use:</strong> Review this scorecard every week in your L10 meeting. Each measurable has an owner and a goal. Green means on track, red means off track. The goal is to see 80%+ green across the board. When a number is red for 3+ weeks, it drops to the Issues List for root cause analysis.</p>
+  <p style="margin-top:8px"><strong>Current status (W8):</strong> Only 2 of 12 tracked measurables are on track. Ashton occupancy (95.4%) and vacant ready units (31) are the only green. Critical misses: portfolio occupancy, net move-ins, NTV pre-lease rate, delinquency, overdue work orders, and vacant not ready count. Paxton is the primary drag across all categories.</p>
+  <p style="margin-top:8px"><strong>Data source:</strong> ResMan BoardRoom, pulled Feb 25, 2026. Weekly numbers will auto-populate as daily ResMan pulls are automated via Roxy.</p>
+</div>
+
+<div class="footer">
+  Built by <span>Roxy</span> | M Group Capital EOS Scorecard | Data sourced from ResMan BoardRoom<br>
+  Generated February 27, 2026 at 5:55 AM CST
+</div>
+
+</div>
+</body>
+</html>
