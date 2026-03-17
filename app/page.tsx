@@ -29,8 +29,8 @@ const DASHBOARDS = [
   {
     name: "EOS Weekly Scorecard",
     description: "Weekly EOS scorecard tracking across all properties.",
-    status: "Coming Soon",
-    href: "#",
+    status: "Live",
+    href: "/dashboard/scorecard",
     icon: "✅",
   },
 ];
