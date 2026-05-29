@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/plaud-digest",
+      "schedule": "0 5 * * *"
+    }
+  ]
+}

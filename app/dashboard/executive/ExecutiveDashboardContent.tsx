@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { isSupabaseConfigured, supabase } from "@/lib/supabase";
 import { useRouter } from "next/navigation";
 
 export default function ExecutiveDashboard() {
@@ -8,12 +8,15 @@ export default function ExecutiveDashboard() {
   const router = useRouter();
 
   useEffect(() => {
+    if (!isSupabaseConfigured) return;
+
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (!session) { router.push("/"); return; }
       setAuthed(true);
     });
   }, [router]);
 
+  if (!isSupabaseConfigured) return <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", padding: "2rem", color: "var(--muted)" }}>Supabase public environment variables are not configured.</div>;
   if (!authed) return null;
 
   return (
